@@ -22,18 +22,6 @@ string getColor(string namaWarna) {
     return kode;
 }
 
-string repeatStr(string pola, int jumlah) {
-    // I.S. pola dan jumlah terdefinisi
-    // F.S. Mengembalikan string pola yang diulang sebanyak jumlah kali
-    string hasil = "";
-    int i = 0;
-    while (i < jumlah) {
-        hasil = hasil + pola;
-        i++;
-    }
-    return hasil;
-}
-
 string padRight(string teks, int lebar) {
     // I.S. teks dan lebar kolom terdefinisi
     // F.S. Mengembalikan teks rata kiri sepanjang tepat lebar karakter
