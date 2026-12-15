@@ -208,85 +208,123 @@ void deleteRepo(ListKontributor &LK, ListRepo &LR, string nama, adrRepo &C) {
 void showKontributor(adrKontributor P) {
     // I.S. P terdefinisi (tidak nullptr)
     // F.S. Informasi atribut kontributor P ditampilkan ke layar
-    cout << "@" << P->info.username << " | " << P->info.nama
-         << " | favorit: " << P->info.bahasaFavorit << endl;
+    cout << "@" << P->info.username << " | " << P->info.nama << " | favorit: " << P->info.bahasaFavorit << endl;
 }
 
 void showRepo(adrRepo C) {
     // I.S. C terdefinisi (tidak nullptr)
     // F.S. Informasi atribut repository C ditampilkan ke layar
-    cout << C->info.nama << " | " << C->info.bahasaUtama << " | "
-         << C->info.lisensi << " | star: " << C->info.star << endl;
+    cout << C->info.nama << " | " << C->info.bahasaUtama << " | " << C->info.lisensi << " | star: " << C->info.star << endl;
 }
 
 void showAllKontributorDanRepo(ListKontributor L) {
     // I.S. L terdefinisi
-    // F.S. Seluruh kontributor beserta daftar repository yang dikontribusinya tampil ke layar
+    // F.S. Seluruh kontributor beserta daftar repository yang dikontribusinya tampil dalam bentuk tabel rapi
     adrKontributor P = L.first;
     if (P == nullptr) {
-        cout << "(belum ada kontributor)" << endl;
-    }
-    while (P != nullptr) {
-        showKontributor(P);
-        adrRelasi R = P->firstRelasi;
-        if (R == nullptr) {
-            cout << "    - (belum berkontribusi)" << endl;
+        cout << CLR_YELLOW << "(Belum ada kontributor terdaftar)" << CLR_RESET << endl;
+    } else {
+        string garis = "+---------------+--------------------+-----------+-----------------------------------+";
+        cout << CLR_CYAN << garis << endl
+             << "| " << CLR_BOLD << rataKiri("Username", 13) << CLR_RESET << CLR_CYAN
+             << " | " << CLR_BOLD << rataKiri("Nama Lengkap", 18) << CLR_RESET << CLR_CYAN
+             << " | " << CLR_BOLD << rataKiri("Favorit", 9) << CLR_RESET << CLR_CYAN
+             << " | " << CLR_BOLD << rataKiri("Repository (Peran, Commit)", 33) << CLR_RESET << CLR_CYAN << " |" << endl
+             << garis << CLR_RESET << endl;
+
+        while (P != nullptr) {
+            adrRelasi R = P->firstRelasi;
+            if (R == nullptr) {
+                cout << CLR_CYAN << "| " << CLR_YELLOW << rataKiri("@" + P->info.username, 13) << CLR_RESET
+                     << CLR_CYAN << " | " << CLR_BOLD << rataKiri(P->info.nama, 18) << CLR_RESET
+                     << CLR_CYAN << " | " << CLR_RESET << rataKiri(P->info.bahasaFavorit, 9)
+                     << CLR_CYAN << " | " << CLR_RESET << rataKiri("(belum berkontribusi)", 33)
+                     << CLR_CYAN << " |" << CLR_RESET << endl;
+            } else {
+                bool barisPertama = true;
+                while (R != nullptr) {
+                    string infoRepo = R->repo->info.nama + " (" + R->peran + ", " + to_string(R->commit) + " commit)";
+                    if (barisPertama) {
+                        cout << CLR_CYAN << "| " << CLR_YELLOW << rataKiri("@" + P->info.username, 13) << CLR_RESET
+                             << CLR_CYAN << " | " << CLR_BOLD << rataKiri(P->info.nama, 18) << CLR_RESET
+                             << CLR_CYAN << " | " << CLR_RESET << rataKiri(P->info.bahasaFavorit, 9)
+                             << CLR_CYAN << " | " << CLR_RESET << rataKiri(infoRepo, 33)
+                             << CLR_CYAN << " |" << CLR_RESET << endl;
+                        barisPertama = false;
+                    } else {
+                        cout << CLR_CYAN << "| " << CLR_RESET << rataKiri("", 13)
+                             << CLR_CYAN << " | " << CLR_RESET << rataKiri("", 18)
+                             << CLR_CYAN << " | " << CLR_RESET << rataKiri("", 9)
+                             << CLR_CYAN << " | " << CLR_RESET << rataKiri(infoRepo, 33)
+                             << CLR_CYAN << " |" << CLR_RESET << endl;
+                    }
+                    R = R->next;
+                }
+            }
+            cout << CLR_CYAN << garis << CLR_RESET << endl;
+            P = P->next;
         }
-        while (R != nullptr) {
-            cout << "    - " << R->repo->info.nama << " [" << R->peran
-                 << ", " << R->commit << " commit]" << endl;
-            R = R->next;
-        }
-        P = P->next;
     }
 }
 
 void showAllRepoDanKontributor(ListKontributor LK, ListRepo LR) {
     // I.S. LK dan LR terdefinisi
-    // F.S. Seluruh repository beserta daftar kontributornya tampil dalam bentuk tabel rapi
+    // F.S. Seluruh repository beserta seluruh kontributornya tampil utuh per baris dalam tabel rapi
     adrRepo C = LR.first;
     if (C == nullptr) {
         cout << CLR_YELLOW << "(Belum ada repository terdaftar)" << CLR_RESET << endl;
     } else {
-        cout << CLR_CYAN
-             << "+------------------+--------------+------------+-------+-------------------------------+" << endl
-             << "| " << rataKiri("Nama Repository", 16)
-             << " | " << rataKiri("Bahasa", 12)
-             << " | " << rataKiri("Lisensi", 10)
-             << " | " << rataKiri("Star", 5)
-             << " | " << rataKiri("Kontributor (Peran, Commit)", 29) << " |" << endl
-             << "+------------------+--------------+------------+-------+-------------------------------+"
-             << CLR_RESET << endl;
+        string garis = "+------------------+----------+-----------+-------+--------------------------------------+";
+        cout << CLR_CYAN << garis << endl
+             << "| " << CLR_BOLD << rataKiri("Nama Repository", 16) << CLR_RESET << CLR_CYAN
+             << " | " << CLR_BOLD << rataKiri("Bahasa", 8) << CLR_RESET << CLR_CYAN
+             << " | " << CLR_BOLD << rataKiri("Lisensi", 9) << CLR_RESET << CLR_CYAN
+             << " | " << CLR_BOLD << rataKiri("Star", 5) << CLR_RESET << CLR_CYAN
+             << " | " << CLR_BOLD << rataKiri("Kontributor (Peran, Commit)", 36) << CLR_RESET << CLR_CYAN << " |" << endl
+             << garis << CLR_RESET << endl;
 
         while (C != nullptr) {
-            string daftarKontrib = "";
             adrKontributor P = LK.first;
+            bool barisPertama = true;
+            bool adaKontributor = false;
+
             while (P != nullptr) {
                 adrRelasi R = findRelasi(P, C);
                 if (R != nullptr) {
-                    if (daftarKontrib != "") {
-                        daftarKontrib = daftarKontrib + ", ";
+                    adaKontributor = true;
+                    string infoKontrib = "@" + P->info.username + " (" + R->peran + ", " + to_string(R->commit) + " commit)";
+                    if (barisPertama) {
+                        cout << CLR_CYAN << "| " << CLR_BOLD << rataKiri(C->info.nama, 16) << CLR_RESET
+                             << CLR_CYAN << " | " << CLR_RESET << rataKiri(C->info.bahasaUtama, 8)
+                             << CLR_CYAN << " | " << CLR_RESET << rataKiri(C->info.lisensi, 9)
+                             << CLR_CYAN << " | " << CLR_YELLOW << rataKiri(to_string(C->info.star), 5) << CLR_RESET
+                             << CLR_CYAN << " | " << CLR_RESET << rataKiri(infoKontrib, 36)
+                             << CLR_CYAN << " |" << CLR_RESET << endl;
+                        barisPertama = false;
+                    } else {
+                        cout << CLR_CYAN << "| " << CLR_RESET << rataKiri("", 16)
+                             << CLR_CYAN << " | " << CLR_RESET << rataKiri("", 8)
+                             << CLR_CYAN << " | " << CLR_RESET << rataKiri("", 9)
+                             << CLR_CYAN << " | " << CLR_RESET << rataKiri("", 5)
+                             << CLR_CYAN << " | " << CLR_RESET << rataKiri(infoKontrib, 36)
+                             << CLR_CYAN << " |" << CLR_RESET << endl;
                     }
-                    daftarKontrib = daftarKontrib + "@" + P->info.username +
-                                    "(" + R->peran[0] + ":" + to_string(R->commit) + ")";
                 }
                 P = P->next;
             }
-            if (daftarKontrib == "") {
-                daftarKontrib = "-";
+
+            if (!adaKontributor) {
+                cout << CLR_CYAN << "| " << CLR_BOLD << rataKiri(C->info.nama, 16) << CLR_RESET
+                     << CLR_CYAN << " | " << CLR_RESET << rataKiri(C->info.bahasaUtama, 8)
+                     << CLR_CYAN << " | " << CLR_RESET << rataKiri(C->info.lisensi, 9)
+                     << CLR_CYAN << " | " << CLR_YELLOW << rataKiri(to_string(C->info.star), 5) << CLR_RESET
+                     << CLR_CYAN << " | " << CLR_RESET << rataKiri("(belum ada kontributor)", 36)
+                     << CLR_CYAN << " |" << CLR_RESET << endl;
             }
 
-            cout << "| " << CLR_BOLD << rataKiri(C->info.nama, 16) << CLR_RESET
-                 << " | " << rataKiri(C->info.bahasaUtama, 12)
-                 << " | " << rataKiri(C->info.lisensi, 10)
-                 << " | " << CLR_YELLOW << rataKiri(to_string(C->info.star), 5) << CLR_RESET
-                 << " | " << rataKiri(daftarKontrib, 29) << " |" << endl;
+            cout << CLR_CYAN << garis << CLR_RESET << endl;
             C = C->next;
         }
-        cout << CLR_CYAN
-             << "+------------------+--------------+------------+-------+-------------------------------+"
-             << CLR_RESET << endl
-             << "Keterangan peran: (m) = maintainer, (c) = contributor" << endl;
     }
 }
 

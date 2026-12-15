@@ -168,32 +168,41 @@ void jedaLayar(string pesan) {
 
 void isiDataAwal(ListKontributor &LK, ListRepo &LR, adrNode &root) {
     // I.S. LK, LR, dan root dalam kondisi kosong
-    // F.S. LK, LR, dan root terisi data contoh (3 kontributor, 4 repository)
+    // F.S. LK, LR, dan root terisi data contoh (5 kontributor, 5 repository)
     Kontributor k;
-    k.username = "andi"; k.nama = "Andi Pratama"; k.bahasaFavorit = "C++";
+    k.username = "mockingjay"; k.nama = "Katniss Everdeen";   k.bahasaFavorit = "C++";
     insertLastKontributor(LK, alokasiKontributor(k));
-    k.username = "sari"; k.nama = "Sari Dewi";    k.bahasaFavorit = "Python";
+    k.username = "breadmaker"; k.nama = "Peeta Mellark";      k.bahasaFavorit = "Python";
     insertLastKontributor(LK, alokasiKontributor(k));
-    k.username = "budi"; k.nama = "Budi Santoso"; k.bahasaFavorit = "C++";
+    k.username = "capitol";    k.nama = "Coriolanus Snow";    k.bahasaFavorit = "C++";
+    insertLastKontributor(LK, alokasiKontributor(k));
+    k.username = "songbird";   k.nama = "Lucy Gray Baird";    k.bahasaFavorit = "Python";
+    insertLastKontributor(LK, alokasiKontributor(k));
+    k.username = "mentor12";   k.nama = "Haymitch Abernathy"; k.bahasaFavorit = "Rust";
     insertLastKontributor(LK, alokasiKontributor(k));
 
     Repository r;
-    r.nama = "fastjson"; r.bahasaUtama = "C++";    r.lisensi = "MIT";      r.star = 120;
-    tambahRepoBaru(LK, LR, root, r, "andi");
-    r.nama = "pydash";   r.bahasaUtama = "Python"; r.lisensi = "Apache-2"; r.star = 340;
-    tambahRepoBaru(LK, LR, root, r, "sari");
-    r.nama = "tinydb";   r.bahasaUtama = "C++";    r.lisensi = "GPL-3";    r.star = 75;
-    tambahRepoBaru(LK, LR, root, r, "budi");
-    r.nama = "mlkit";    r.bahasaUtama = "Python"; r.lisensi = "MIT";      r.star = 120;
-    tambahRepoBaru(LK, LR, root, r, "sari");
+    r.nama = "arena_os"; r.bahasaUtama = "C++";    r.lisensi = "MIT";      r.star = 150;
+    tambahRepoBaru(LK, LR, root, r, "mockingjay");
+    r.nama = "panem_py"; r.bahasaUtama = "Python"; r.lisensi = "Apache-2"; r.star = 320;
+    tambahRepoBaru(LK, LR, root, r, "breadmaker");
+    r.nama = "dist12";   r.bahasaUtama = "C++";    r.lisensi = "GPL-3";    r.star = 80;
+    tambahRepoBaru(LK, LR, root, r, "capitol");
+    r.nama = "ballad";   r.bahasaUtama = "Python"; r.lisensi = "MIT";      r.star = 150;
+    tambahRepoBaru(LK, LR, root, r, "songbird");
+    r.nama = "victor99"; r.bahasaUtama = "Rust";   r.lisensi = "BSD-3";    r.star = 210;
+    tambahRepoBaru(LK, LR, root, r, "mentor12");
 
-    tambahRelasi(LK, LR, "andi", "pydash", "contributor");
-    tambahRelasi(LK, LR, "budi", "fastjson", "contributor");
-    tambahRelasi(LK, LR, "sari", "fastjson", "contributor");
+    tambahRelasi(LK, LR, "mockingjay", "panem_py", "contributor");
+    tambahRelasi(LK, LR, "breadmaker", "arena_os", "contributor");
+    tambahRelasi(LK, LR, "songbird",   "arena_os", "contributor");
+    tambahRelasi(LK, LR, "mentor12",   "dist12",   "contributor");
 
-    catatCommit(LK, LR, "andi", "fastjson", 40);
-    catatCommit(LK, LR, "andi", "pydash", 5);
-    catatCommit(LK, LR, "sari", "pydash", 88);
+    catatCommit(LK, LR, "mockingjay", "arena_os", 45);
+    catatCommit(LK, LR, "mockingjay", "panem_py", 12);
+    catatCommit(LK, LR, "breadmaker", "panem_py", 90);
+    catatCommit(LK, LR, "songbird",   "ballad",   60);
+    catatCommit(LK, LR, "mentor12",   "victor99", 35);
 }
 
 void cetakKartuKontributor(adrKontributor P) {
@@ -285,7 +294,7 @@ void tampilInfoBST(adrNode root) {
     postOrder(root);
     cout << endl;
 
-    cetakSubHeader("STRUKTUR POHON BST (KANAN DI ATAS, KIRI DI BAWAH)");
+    cetakSubHeader("STRUKTUR POHON BST");
     if (root == nullptr) {
         cout << "  (Pohon BST masih kosong)" << endl;
     } else {
@@ -305,7 +314,7 @@ void menuKontributor(ListKontributor &LK) {
         cetakHeaderSection("KELOLA KONTRIBUTOR", "Menu Utama > 1. Kelola Kontributor");
         cout << cCyan
              << "|  " << cReset << padRight("[1] Tambah Kontributor Baru", 62) << cCyan << "  |" << endl
-             << "|  " << cReset << padRight("[2] Hapus Kontributor (Proteksi Maintainer Terakhir)", 62) << cCyan << "  |" << endl
+             << "|  " << cReset << padRight("[2] Hapus Kontributor", 62) << cCyan << "  |" << endl
              << "|  " << cReset << padRight("[3] Cari & Lihat Profil Kontributor", 62) << cCyan << "  |" << endl
              << "|  " << cReset << padRight("[0] Kembali ke Menu Utama", 62) << cCyan << "  |" << endl
              << "+------------------------------------------------------------------+"
@@ -362,7 +371,7 @@ void menuRepository(ListKontributor &LK, ListRepo &LR, adrNode &root) {
     while (pilih != 0) {
         cetakHeaderSection("KELOLA REPOSITORY", "Menu Utama > 2. Kelola Repository");
         cout << cCyan
-             << "|  " << cReset << padRight("[1] Tambah Repository Baru (+ Maintainer Awal)", 62) << cCyan << "  |" << endl
+             << "|  " << cReset << padRight("[1] Tambah Repository Baru", 62) << cCyan << "  |" << endl
              << "|  " << cReset << padRight("[2] Hapus Repository (Hapus dari MLL & BST)", 62) << cCyan << "  |" << endl
              << "|  " << cReset << padRight("[3] Cari & Lihat Detail Repository", 62) << cCyan << "  |" << endl
              << "|  " << cReset << padRight("[4] Tambah Star Repository (Update Posisi BST)", 62) << cCyan << "  |" << endl
@@ -432,9 +441,9 @@ void menuRelasi(ListKontributor &LK, ListRepo LR) {
         cetakHeaderSection("KELOLA RELASI & AKTIVITAS COMMIT", "Menu Utama > 3. Kelola Relasi & Commit");
         cout << cCyan
              << "|  " << cReset << padRight("[1] Tambah Relasi Kontributor ke Repository", 62) << cCyan << "  |" << endl
-             << "|  " << cReset << padRight("[2] Hapus Relasi (Tolak jika Maintainer Terakhir)", 62) << cCyan << "  |" << endl
+             << "|  " << cReset << padRight("[2] Hapus Relasi", 62) << cCyan << "  |" << endl
              << "|  " << cReset << padRight("[3] Catat Commit Kontributor", 62) << cCyan << "  |" << endl
-             << "|  " << cReset << padRight("[4] Cek Status Relasi Kontributor - Repository", 62) << cCyan << "  |" << endl
+             << "|  " << cReset << padRight("[4] Cek Status Relasi Kontributor", 62) << cCyan << "  |" << endl
              << "|  " << cReset << padRight("[0] Kembali ke Menu Utama", 62) << cCyan << "  |" << endl
              << "+------------------------------------------------------------------+"
              << cReset << endl;
@@ -517,12 +526,10 @@ void menuLaporan(ListKontributor LK, ListRepo LR, adrNode root) {
         if (pilih == 1) {
             cetakSubHeader("DAFTAR SELURUH KONTRIBUTOR & REPOSITORY (MLL-01)");
             showAllKontributorDanRepo(LK);
-            cout << cCyan << "+------------------------------------------------------------------+" << cReset << endl;
             jedaLayar("Tekan Enter untuk kembali...");
         } else if (pilih == 2) {
             cetakSubHeader("DAFTAR SELURUH REPOSITORY & KONTRIBUTOR (MLL-01)");
             showAllRepoDanKontributor(LK, LR);
-            cout << cCyan << "+------------------------------------------------------------------+" << cReset << endl;
             jedaLayar("Tekan Enter untuk kembali...");
         } else if (pilih == 3) {
             cetakSubHeader("HITUNG JUMLAH RELASI");
@@ -574,7 +581,7 @@ void menuEksplorasi(ListKontributor LK, ListRepo LR, adrNode root) {
     while (pilih != 0) {
         cetakHeaderSection("FITUR TRENDING & REKOMENDASI ANALISIS", "Menu Utama > 5. Fitur Trending & Rekomendasi");
         cout << cCyan
-             << "|  " << cReset << padRight("[1] Repository Trending (Star Tertinggi) + Maintainer", 62) << cCyan << "  |" << endl
+             << "|  " << cReset << padRight("[1] Repository Trending", 62) << cCyan << "  |" << endl
              << "|  " << cReset << padRight("[2] Rekomendasi Repository Sesuai Bahasa Favorit", 62) << cCyan << "  |" << endl
              << "|  " << cReset << padRight("[3] Repository Bersama Dua Kontributor", 62) << cCyan << "  |" << endl
              << "|  " << cReset << padRight("[4] Kontributor Paling Aktif per Bahasa Pemrograman", 62) << cCyan << "  |" << endl
@@ -588,7 +595,6 @@ void menuEksplorasi(ListKontributor LK, ListRepo LR, adrNode root) {
             int n = inputInt("Jumlah peringkat teratas");
             cout << endl;
             tampilTrending(root, LK, n);
-            cout << cCyan << "+------------------------------------------------------------------+" << cReset << endl;
             jedaLayar("Tekan Enter untuk kembali...");
         } else if (pilih == 2) {
             cetakSubHeader("REKOMENDASI REPOSITORY");
@@ -670,15 +676,14 @@ int main() {
     string muat = inputString("Muat data awal contoh? (y/n)");
     if (muat == "y" || muat == "Y") {
         isiDataAwal(LK, LR, root);
-        cetakStatus("OK", "Data awal contoh dimuat (3 Kontributor, 4 Repository, dan Relasi).");
+        cetakStatus("OK", "Data awal contoh dimuat (5 Kontributor, 5 Repository, dan 9 Relasi).");
     } else {
         cetakStatus("INFO", "Program dimulai dalam keadaan struktur data kosong.");
     }
 
     int pilihan = -1;
     while (pilihan != 0) {
-        tampilMenuUtama("MENU UTAMA - PLATFORM KONTRIBUTOR OPEN-SOURCE",
-                        hitungTotalKontributor(LK), countNode(root));
+        tampilMenuUtama("MENU UTAMA - PLATFORM KONTRIBUTOR OPEN-SOURCE", hitungTotalKontributor(LK), countNode(root));
         pilihan = inputInt("Masukkan pilihan [0-5]");
 
         if (pilihan == 1) {

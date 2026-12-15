@@ -24,6 +24,7 @@ adrNode minNode(adrNode root);
 adrNode maxNode(adrNode root);
 int heightTree(adrNode root);
 int countNode(adrNode root);
+void isiKanvasPohon(adrNode root, int baris, int kolom, int offset, char kanvas[][260], char jenis[][260]);
 void tampilPohon(adrNode root, int level);
 
 #endif

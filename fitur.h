@@ -5,7 +5,6 @@
 #include "bst.h"
 
 int countMaintainer(ListKontributor LK, adrRepo C);
-void tampilMaintainer(ListKontributor LK, adrRepo C);
 bool tambahRepoBaru(ListKontributor &LK, ListRepo &LR, adrNode &root, Repository data, string usernameMaintainer);
 bool tambahRelasi(ListKontributor &LK, ListRepo LR, string username, string namaRepo, string peran);
 bool hapusRepoLengkap(ListKontributor &LK, ListRepo &LR, adrNode &root, string namaRepo);

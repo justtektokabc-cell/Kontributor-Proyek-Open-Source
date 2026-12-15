@@ -15,25 +15,9 @@ int countMaintainer(ListKontributor LK, adrRepo C) {
     return n;
 }
 
-void tampilMaintainer(ListKontributor LK, adrRepo C) {
-    // I.S. LK dan C terdefinisi (C tidak nullptr)
-    // F.S. Menampilkan daftar username seluruh maintainer dari repository C ke layar
-    cout << "    maintainer: ";
-    adrKontributor P = LK.first;
-    while (P != nullptr) {
-        adrRelasi R = findRelasi(P, C);
-        if (R != nullptr && R->peran == "maintainer") {
-            cout << "@" << P->info.username << " ";
-        }
-        P = P->next;
-    }
-    cout << endl;
-}
-
 bool tambahRepoBaru(ListKontributor &LK, ListRepo &LR, adrNode &root, Repository data, string usernameMaintainer) {
     // I.S. LK, LR, root, data repository, dan usernameMaintainer terdefinisi
-    // F.S. Jika usernameMaintainer ditemukan, nama repo belum ada, dan star >= 0: repo masuk ke LR,
-    //      relasi pertama otomatis dibuat sebagai "maintainer", node masuk ke BST, return true
+    // F.S. Jika usernameMaintainer ditemukan, nama repo belum ada, dan star >= 0: repo masuk ke LR, relasi pertama otomatis dibuat sebagai "maintainer", node masuk ke BST, return true
     bool ok = false;
     adrKontributor P = findKontributor(LK, usernameMaintainer);
     if (P != nullptr && findRepo(LR, data.nama) == nullptr && data.star >= 0) {
@@ -48,8 +32,7 @@ bool tambahRepoBaru(ListKontributor &LK, ListRepo &LR, adrNode &root, Repository
 
 bool tambahRelasi(ListKontributor &LK, ListRepo LR, string username, string namaRepo, string peran) {
     // I.S. LK, LR, username, namaRepo, dan peran terdefinisi
-    // F.S. Jika kontributor & repo ada, belum berelasi, dan peran valid: relasi baru
-    //      (commit = 0) ditambahkan ke list relasi kontributor tsb, return true
+    // F.S. Jika kontributor & repo ada, belum berelasi, dan peran valid: relasi baru (commit = 0) ditambahkan ke list relasi kontributor tsb, return true
     bool ok = false;
     adrKontributor P = findKontributor(LK, username);
     adrRepo C = findRepo(LR, namaRepo);
@@ -63,8 +46,7 @@ bool tambahRelasi(ListKontributor &LK, ListRepo LR, string username, string nama
 
 bool hapusRepoLengkap(ListKontributor &LK, ListRepo &LR, adrNode &root, string namaRepo) {
     // I.S. LK, LR, root, dan namaRepo terdefinisi
-    // F.S. Jika repo ada: seluruh relasi pada MLL dihapus, node dihapus dari BST,
-    //      elemen repo didealokasi dari memori, dan mengembalikan true
+    // F.S. Jika repo ada: seluruh relasi pada MLL dihapus, node dihapus dari BST, elemen repo didealokasi dari memori, dan mengembalikan true
     bool ok = false;
     adrRepo C;
     deleteRepo(LK, LR, namaRepo, C);
@@ -78,10 +60,8 @@ bool hapusRepoLengkap(ListKontributor &LK, ListRepo &LR, adrNode &root, string n
 }
 
 bool tambahStar(ListRepo LR, adrNode &root, string namaRepo, int tambahan) {
-    // 1. Tambah Star Repository (Sinkronisasi BST)
     // I.S. LR, root, namaRepo, dan nilai tambahan star terdefinisi
-    // F.S. Jika repo ditemukan dan tambahan > 0: node lama dihapus dari BST, nilai star
-    //      ditambah, lalu node dimasukkan ulang ke BST; mengembalikan true
+    // F.S. Jika repo ditemukan dan tambahan > 0: node lama dihapus dari BST, nilai star ditambah, lalu node dimasukkan ulang ke BST; mengembalikan true
     bool ok = false;
     adrRepo C = findRepo(LR, namaRepo);
     if (C != nullptr && tambahan > 0) {
@@ -95,10 +75,8 @@ bool tambahStar(ListRepo LR, adrNode &root, string namaRepo, int tambahan) {
 }
 
 bool catatCommit(ListKontributor LK, ListRepo LR, string username, string namaRepo, int jumlah) {
-    // 2. Catat Commit Kontributor
     // I.S. LK, LR, username, namaRepo, dan jumlah commit terdefinisi
-    // F.S. Jika kontributor & repo berelasi serta jumlah > 0: nilai commit pada relasi
-    //      bertambah tanpa mengubah struktur BST; mengembalikan true
+    // F.S. Jika kontributor & repo berelasi serta jumlah > 0: nilai commit pada relasi bertambah tanpa mengubah struktur BST; mengembalikan true
     bool ok = false;
     adrRelasi R = findRelasi(findKontributor(LK, username), findRepo(LR, namaRepo));
     if (R != nullptr && jumlah > 0) {
@@ -110,39 +88,78 @@ bool catatCommit(ListKontributor LK, ListRepo LR, string username, string namaRe
 
 void tampilTrendingRek(adrNode root, ListKontributor LK, int n, int &counter) {
     // I.S. root, LK, batas n, dan counter jumlah repo tertampil terdefinisi
-    // F.S. Menelusuri BST secara reverse in-order (kanan-akar-kiri) hingga n repository tampil
+    // F.S. Menelusuri BST secara reverse in-order (kanan-akar-kiri) dan mencetak baris tabel trending
     if (root != nullptr && counter < n) {
         tampilTrendingRek(root->right, LK, n, counter);
         if (counter < n) {
             counter++;
-            cout << counter << ". " << root->repo->info.nama << " - "
-                 << root->repo->info.star << " star (" << root->repo->info.bahasaUtama << ")" << endl;
-            tampilMaintainer(LK, root->repo);
+            string garis = "+------+------------------+----------+-------+------------------------+";
+            adrKontributor P = LK.first;
+            bool barisPertama = true;
+            bool adaMaintainer = false;
+
+            while (P != nullptr) {
+                adrRelasi R = findRelasi(P, root->repo);
+                if (R != nullptr && R->peran == "maintainer") {
+                    adaMaintainer = true;
+                    if (barisPertama) {
+                        cout << CLR_CYAN << "| " << CLR_BOLD << rataKiri("#" + to_string(counter), 4) << CLR_RESET
+                             << CLR_CYAN << " | " << CLR_BOLD << rataKiri(root->repo->info.nama, 16) << CLR_RESET
+                             << CLR_CYAN << " | " << CLR_RESET << rataKiri(root->repo->info.bahasaUtama, 8)
+                             << CLR_CYAN << " | " << CLR_YELLOW << rataKiri(to_string(root->repo->info.star), 5) << CLR_RESET
+                             << CLR_CYAN << " | " << CLR_GREEN << rataKiri("@" + P->info.username, 22) << CLR_RESET
+                             << CLR_CYAN << " |" << CLR_RESET << endl;
+                        barisPertama = false;
+                    } else {
+                        cout << CLR_CYAN << "| " << CLR_RESET << rataKiri("", 4)
+                             << CLR_CYAN << " | " << CLR_RESET << rataKiri("", 16)
+                             << CLR_CYAN << " | " << CLR_RESET << rataKiri("", 8)
+                             << CLR_CYAN << " | " << CLR_RESET << rataKiri("", 5)
+                             << CLR_CYAN << " | " << CLR_GREEN << rataKiri("@" + P->info.username, 22) << CLR_RESET
+                             << CLR_CYAN << " |" << CLR_RESET << endl;
+                    }
+                }
+                P = P->next;
+            }
+
+            if (!adaMaintainer) {
+                cout << CLR_CYAN << "| " << CLR_BOLD << rataKiri("#" + to_string(counter), 4) << CLR_RESET
+                     << CLR_CYAN << " | " << CLR_BOLD << rataKiri(root->repo->info.nama, 16) << CLR_RESET
+                     << CLR_CYAN << " | " << CLR_RESET << rataKiri(root->repo->info.bahasaUtama, 8)
+                     << CLR_CYAN << " | " << CLR_YELLOW << rataKiri(to_string(root->repo->info.star), 5) << CLR_RESET
+                     << CLR_CYAN << " | " << CLR_RESET << rataKiri("-", 22)
+                     << CLR_CYAN << " |" << CLR_RESET << endl;
+            }
+            cout << CLR_CYAN << garis << CLR_RESET << endl;
         }
         tampilTrendingRek(root->left, LK, n, counter);
     }
 }
 
 void tampilTrending(adrNode root, ListKontributor LK, int n) {
-    // 3. Tampilkan Repository Trending beserta Maintainer
     // I.S. root, LK, dan batas jumlah tampilan n terdefinisi
-    // F.S. Menampilkan maksimal n repository dengan star tertinggi (dari kanan BST) beserta maintainernya
+    // F.S. Menampilkan maksimal n repository dengan star tertinggi dalam bentuk tabel rapi
     int counter = 0;
-    cout << "=== Repository Trending ===" << endl;
     if (root == nullptr) {
-        cout << "(belum ada repository)" << endl;
+        cout << CLR_YELLOW << "(Belum ada repository terdaftar)" << CLR_RESET << endl;
     } else if (n <= 0) {
-        cout << "(jumlah tampilan harus lebih dari 0)" << endl;
+        cout << CLR_RED << "(Jumlah peringkat harus lebih dari 0)" << CLR_RESET << endl;
     } else {
+        string garis = "+------+------------------+----------+-------+------------------------+";
+        cout << CLR_CYAN << garis << endl
+             << "| " << CLR_BOLD << rataKiri("Rank", 4) << CLR_RESET << CLR_CYAN
+             << " | " << CLR_BOLD << rataKiri("Nama Repository", 16) << CLR_RESET << CLR_CYAN
+             << " | " << CLR_BOLD << rataKiri("Bahasa", 8) << CLR_RESET << CLR_CYAN
+             << " | " << CLR_BOLD << rataKiri("Star", 5) << CLR_RESET << CLR_CYAN
+             << " | " << CLR_BOLD << rataKiri("Maintainer", 22) << CLR_RESET << CLR_CYAN << " |" << endl
+             << garis << CLR_RESET << endl;
         tampilTrendingRek(root, LK, n, counter);
     }
 }
 
 bool hapusRelasiAman(ListKontributor &LK, ListRepo LR, string username, string namaRepo) {
-    // 4a. Tolak Penghapusan Maintainer Terakhir (pada Relasi)
     // I.S. LK, LR, username, dan namaRepo terdefinisi
-    // F.S. Menghapus relasi kontributor-repo kecuali jika ia adalah maintainer terakhir repo tsb;
-    //      mengembalikan true jika relasi berhasil dihapus
+    // F.S. Menghapus relasi kontributor-repo kecuali jika ia adalah maintainer terakhir repo tsb; mengembalikan true jika relasi berhasil dihapus
     bool ok = false;
     adrKontributor P = findKontributor(LK, username);
     adrRepo C = findRepo(LR, namaRepo);
@@ -160,10 +177,8 @@ bool hapusRelasiAman(ListKontributor &LK, ListRepo LR, string username, string n
 }
 
 bool hapusKontributorAman(ListKontributor &LK, string username) {
-    // 4b. Tolak Penghapusan Maintainer Terakhir (pada Kontributor)
     // I.S. LK dan username terdefinisi
-    // F.S. Menghapus kontributor beserta seluruh relasinya kecuali jika ia menjadi maintainer
-    //      terakhir pada minimal satu repository; mengembalikan true jika berhasil dihapus
+    // F.S. Menghapus kontributor beserta seluruh relasinya kecuali jika ia menjadi maintainer terakhir pada minimal satu repository; mengembalikan true jika berhasil dihapus
     bool ok = false;
     adrKontributor P = findKontributor(LK, username);
     if (P != nullptr) {
@@ -172,8 +187,7 @@ bool hapusKontributorAman(ListKontributor &LK, string username) {
         while (R != nullptr && aman) {
             if (R->peran == "maintainer" && countMaintainer(LK, R->repo) <= 1) {
                 aman = false;
-                cout << "Ditolak: @" << username << " adalah maintainer terakhir "
-                     << R->repo->info.nama << "." << endl;
+                cout << "Ditolak: @" << username << " adalah maintainer terakhir " << R->repo->info.nama << "." << endl;
             }
             R = R->next;
         }
@@ -188,8 +202,7 @@ bool hapusKontributorAman(ListKontributor &LK, string username) {
 
 void rekomendasiRepo(ListKontributor LK, ListRepo LR, string username) {
     // I.S. LK, LR, dan username terdefinisi
-    // F.S. Menampilkan daftar repository dengan bahasaUtama sama dengan bahasaFavorit kontributor
-    //      yang belum pernah ia kontribusi
+    // F.S. Menampilkan daftar repository dengan bahasaUtama sama dengan bahasaFavorit kontributor yang belum pernah ia kontribusi
     adrKontributor P = findKontributor(LK, username);
     if (P == nullptr) {
         cout << "Kontributor tidak ditemukan." << endl;
